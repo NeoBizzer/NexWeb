@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>NEX | Network for Events and Xperiences</title>
+<meta name="description" content="NEX is a community-driven network connecting participants and event organisers. Beyond the word of mouth.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,800;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4f1ea; --ink:#0a0a14; --navy:#0b1f4b; --violet:#6b3fd1; --lilac:#e7e0fa;
+    --line:rgba(10,10,20,.14); --mute:#5b5868;
+    --serif:'Playfair Display',Georgia,serif; --sans:'Instrument Sans',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  html{scroll-behavior:smooth;color-scheme:light;overflow-x:clip}
+  body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.65;min-height:100vh;display:flex;flex-direction:column;overflow-x:clip;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:3px solid var(--violet);outline-offset:3px;border-radius:6px}
+
+  /* NAV */
+  header{position:sticky;top:0;z-index:10;background:rgba(244,241,234,.94);border-bottom:1px solid var(--line)}
+  nav{max-width:1000px;margin:auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:800;font-size:1.45rem;letter-spacing:.01em}
+  .brand svg{width:30px;height:30px}
+  .brand span{color:var(--violet)}
+  .tabs{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs a{padding:8px 14px;font-size:.92rem;font-weight:500;color:var(--mute);white-space:nowrap;border-radius:999px;transition:color .2s}
+  .tabs a:hover{color:var(--ink)}
+  .tabs a.active{color:var(--ink);box-shadow:inset 0 -2px 0 var(--violet);border-radius:0}
+  .tabs a.cta{background:var(--violet);color:#fff;margin-left:8px}
+  .tabs a.cta:hover{background:var(--navy)}
+
+  main{flex:1;max-width:1000px;width:100%;margin:auto;padding:0 20px}
+  .page{display:none}
+  .page.show{display:block}
+
+  /* HERO */
+  .hero{padding:64px 0 56px}
+  .mark{position:relative;display:inline-block;font-size:clamp(5.5rem,27vw,12rem);font-weight:800;line-height:.9;letter-spacing:.01em;margin:18px 0 28px;
+    text-shadow:1px 1px 0 #d5c9f6,2px 2px 0 #cdbff4,3px 3px 0 #c4b4f2,4px 4px 0 #bba9ef,5px 5px 0 #b29fec}
+  .mark .star{display:inline-block;width:.36em;height:.36em;margin-left:.04em;vertical-align:top;margin-top:.04em;filter:drop-shadow(2px 3px 0 #c4b4f2)}
+  .orbit{position:absolute;left:-14%;top:50%;width:128%;height:auto;transform:translateY(-50%);pointer-events:none;overflow:visible}
+  .orbit ellipse{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s .15s cubic-bezier(.6,.05,.2,1) forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .tag{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(1.5rem,5vw,2.1rem);color:var(--violet);line-height:1.2}
+  .full{margin-top:8px;color:var(--mute);font-size:1rem}
+  .btns{margin-top:30px;display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-block;padding:13px 26px;border-radius:999px;font:inherit;font-weight:600;font-size:.95rem;border:1.5px solid transparent;cursor:pointer;transition:transform .15s,background .2s,color .2s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(1px)}
+  .btn.p{background:var(--violet);color:#fff}
+  .btn.p:hover{background:var(--navy)}
+  .btn.n{background:var(--navy);color:#fff}
+  .btn.o{background:transparent;color:var(--ink);border-color:var(--ink)}
+  .btn.o:hover{background:var(--ink);color:var(--paper)}
+
+  /* SECTIONS */
+  section.block{padding:56px 0 8px}
+  h2{font-size:clamp(1.9rem,5.5vw,2.8rem);margin-bottom:10px;letter-spacing:-.01em}
+  .sub{color:var(--mute);margin-bottom:26px;max-width:60ch}
+  .about .lead{font-family:var(--serif);font-weight:500;font-size:clamp(1.35rem,3.6vw,1.9rem);line-height:1.35;max-width:30em;margin-top:18px}
+  .about .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 40px;margin-top:28px;color:var(--mute);max-width:46em}
+
+  .index{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));column-gap:36px}
+  .index li{border-top:1px solid var(--line);padding:14px 0;font-family:var(--serif);font-size:1.4rem;font-weight:500;display:flex;align-items:center;justify-content:space-between;transition:color .2s,padding .2s}
+  .index li::after{content:"";width:14px;height:14px;opacity:0;transition:opacity .2s;background:var(--violet);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+  .index li:hover{color:var(--violet);padding-left:8px}
+  .index li:hover::after{opacity:1}
+
+  .band{background:var(--navy);color:#fff;margin:64px calc(50% - 50vw) 0;padding:64px calc(50vw - 50%)}
+  .band h2{color:#fff}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:30px}
+  .step{padding:8px 28px 8px 0}
+  .step b{font-family:var(--serif);font-size:3.2rem;font-weight:600;color:#b9a2ff;line-height:1;display:block;margin-bottom:10px}
+  .step p{max-width:24ch;opacity:.92}
+  @media(min-width:700px){.step{padding:8px 28px 8px 28px;border-left:1px solid rgba(255,255,255,.2)}.step:first-child{padding-left:0;border-left:0}}
+
+  /* POSTS */
+  .post{padding:30px 0;border-top:1px solid var(--line)}
+  .post small{color:var(--violet);font-weight:600;font-size:.82rem}
+  .post h3{font-size:clamp(1.5rem,4vw,2rem);margin:6px 0 10px}
+  .post p.body{white-space:pre-wrap;max-width:62ch}
+  .post img.pic{width:100%;max-height:460px;object-fit:cover;border-radius:14px;margin-top:16px;display:block;cursor:zoom-in}
+  .post a.more{display:inline-block;margin-top:14px;margin-right:18px;color:var(--violet);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+  .cbtn{margin-top:14px;background:none;border:0;color:var(--navy);font:inherit;font-weight:600;font-size:.92rem;cursor:pointer;padding:6px 0}
+  .cbtn:hover{color:var(--violet)}
+  .cbox{display:none;margin-top:12px;padding:18px;background:rgba(231,224,250,.55);border-radius:14px}
+  .cbox.open{display:block}
+  .cm{padding:10px 0;border-bottom:1px solid var(--line);font-size:.93rem}
+  .cm b{font-weight:600}
+  .cm small{margin-left:8px;color:var(--mute);font-weight:400}
+  .cm p{white-space:pre-wrap;margin-top:2px}
+  .cform{margin-top:16px}
+  .cform input,.cform textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:.93rem;background:#fff;margin-bottom:10px}
+  .cform textarea{min-height:76px;resize:vertical}
+  .cform button{background:var(--violet);color:#fff;border:0;border-radius:999px;padding:10px 22px;font:inherit;font-weight:600;font-size:.9rem;cursor:pointer}
+  .cform button:hover{background:var(--navy)}
+  .cform button:disabled{opacity:.6}
+  .cnote{font-size:.85rem;color:var(--mute);margin-top:8px}
+  .who{font-size:.9rem;color:var(--mute);margin-bottom:12px}
+  .who b{color:var(--ink)}
+  .cform button.lnk{background:none;color:var(--violet);padding:0;border-radius:0;font-weight:600;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+  .cform button.lnk:hover{background:none;color:var(--navy)}
+  .empty{padding:36px 24px;border:1px dashed rgba(10,10,20,.3);border-radius:14px;color:var(--mute)}
+
+  /* GALLERY */
+  .gal{columns:2 160px;column-gap:12px}
+  .gal figure{break-inside:avoid;margin-bottom:12px;overflow:hidden;cursor:zoom-in}
+  .gal img{width:100%;display:block;border-radius:12px;transition:transform .35s}
+  .gal figure:hover img{transform:scale(1.03)}
+  .gal figcaption{padding:8px 2px 0;font-size:.85rem;color:var(--mute)}
+  @media(min-width:700px){.gal{columns:3 200px}}
+  .lightbox{position:fixed;inset:0;background:rgba(10,10,20,.92);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:50;padding:20px;cursor:zoom-out}
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:100%;max-height:80vh;border-radius:12px}
+  .lightbox p{color:#fff;margin-top:14px;font-size:.95rem;text-align:center}
+
+  /* CONTACT */
+  .contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .cc{display:flex;flex-direction:column;align-items:flex-start;border-radius:18px;padding:32px 28px;transition:transform .2s}
+  .cc:hover{transform:translateY(-3px)}
+  .cc h3{font-size:1.7rem}
+  .cc p{margin:10px 0 26px;max-width:30ch}
+  .cc.wa{background:var(--navy);color:#fff}
+  .cc.wa p{color:rgba(255,255,255,.8)}
+  .cc.ig{border:1.5px solid var(--ink)}
+  .cc.ig p{color:var(--mute)}
+  .cc .btn.light{background:var(--paper);color:var(--ink)}
+
+  footer{border-top:1px solid var(--line);margin-top:72px;padding:26px 20px 34px;color:var(--mute);font-size:.92rem;text-align:left}
+  footer div{max-width:1000px;margin:auto}
+  footer b{color:var(--violet);font-weight:600}
+  @media(max-width:620px){
+    nav{flex-direction:column;align-items:flex-start;gap:6px}
+    .tabs{width:100%;justify-content:space-between}
+    .tabs a{padding:8px 5px;font-size:.8rem}
+    .tabs a.cta{margin-left:0;padding:8px 10px}
+    .hero{padding-top:36px}
+    .orbit{left:-5%;width:110%}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.orbit ellipse{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="#overview" class="brand" aria-label="NEX home">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="70" fill="none" stroke="#0b1f4b" stroke-width="5"/>
+        <defs><g id="person"><circle cx="100" cy="16" r="12"/><path d="M82 42h36a18 18 0 0 1-36 0z"/></g></defs>
+        <g fill="#0b1f4b"><use href="#person"/></g>
+        <g fill="#6b3fd1" transform="rotate(60 100 100)"><use href="#person"/></g>
+        <g fill="#0a0a12" transform="rotate(120 100 100)"><use href="#person"/></g>
+        <g fill="#0b1f4b" transform="rotate(180 100 100)"><use href="#person"/></g>
+        <g fill="#6b3fd1" transform="rotate(240 100 100)"><use href="#person"/></g>
+        <g fill="#0a0a12" transform="rotate(300 100 100)"><use href="#person"/></g>
+        <path d="M100 74Q105 95 126 100Q105 105 100 126Q95 105 74 100Q95 95 100 74Z" fill="#6b3fd1"/>
+      </svg>
+      <div>NEX<span>+</span></div>
+    </a>
+    <div class="tabs">
+      <a href="#overview" data-tab="overview">Overview</a>
+      <a href="#updates" data-tab="updates">Updates</a>
+      <a href="#projects" data-tab="projects">Projects</a>
+      <a href="#gallery" data-tab="gallery">Gallery</a>
+      <a href="#contact" data-tab="contact" class="cta">Contact us</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+
+<!-- OVERVIEW -->
+<div class="page" id="overview">
+  <div class="hero">
+    <h1 class="mark" aria-label="NEX+">NEX<svg class="star" viewBox="70 70 60 60" aria-hidden="true"><path d="M100 74Q105 95 126 100Q105 105 100 126Q95 105 74 100Q95 95 100 74Z" fill="#6b3fd1"/></svg>
+      <svg class="orbit" viewBox="0 0 400 160" aria-hidden="true"><ellipse cx="200" cy="80" rx="190" ry="40" transform="rotate(-9 200 80)" pathLength="1"/></svg>
+    </h1>
+    <p class="tag">Beyond the word of mouth</p>
+    <p class="full">Network for Events and Xperiences</p>
+    <div class="btns">
+      <a class="btn p" href="https://chat.whatsapp.com/G5IqLnOrOOm98Y2OTo7Ua2" target="_blank" rel="noopener">Join the community</a>
+      <a class="btn o" href="#updates">See what's on</a>
+    </div>
+  </div>
+
+  <section class="block about">
+    <h2>Who we are</h2>
+    <p class="lead">NEX is an independent, community-driven network that brings participants and event organisers together in one place.</p>
+    <div class="cols">
+      <p>Smaller organisers can post their events straight to our community, where interested people discover and join them. For larger institutions, we partner up to promote their events and reach many more people.</p>
+      <p>Our goal is simple: one network where you can find opportunities, show off your interests and get involved in things beyond the classroom.</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>What you'll find</h2>
+    <p class="sub">Pretty much everything beyond academics.</p>
+    <ul class="index">
+      <li>Photography</li>
+      <li>Hackathons</li>
+      <li>Shark Tanks</li>
+      <li>Competitions</li>
+      <li>Sports</li>
+      <li>Cultural fests</li>
+      <li>Workshops</li>
+      <li>Exhibitions</li>
+      <li>Academic opportunities</li>
+    </ul>
+  </section>
+
+  <section class="band">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><p>Organisers post their event in the NEX community.</p></div>
+      <div class="step"><b>2</b><p>Participants discover what interests them.</p></div>
+      <div class="step"><b>3</b><p>Everyone shows up, takes part and grows the network.</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- UPDATES -->
+<div class="page" id="updates">
+  <section class="block">
+    <h2>Updates</h2>
+    <p class="sub">Latest news, events and opportunities. Tap Comments to join the conversation.</p>
+    <div id="feed-updates"><div class="empty">Loading…</div></div>
+  </section>
+</div>
+
+<!-- PROJECTS -->
+<div class="page" id="projects">
+  <section class="block">
+    <h2>Projects</h2>
+    <p class="sub">Bigger initiatives and events we've built or backed.</p>
+    <div id="feed-projects"><div class="empty">Loading…</div></div>
+  </section>
+</div>
+
+<!-- GALLERY -->
+<div class="page" id="gallery">
+  <section class="block">
+    <h2>Gallery</h2>
+    <p class="sub">Moments from the NEX community.</p>
+    <div id="gal"><div class="empty">Loading…</div></div>
+  </section>
+</div>
+
+<!-- CONTACT -->
+<div class="page" id="contact">
+  <section class="block">
+    <h2>Contact us</h2>
+    <p class="sub">Join the community, post your event or just say hi.</p>
+    <div class="contact">
+      <a class="cc wa" href="https://chat.whatsapp.com/G5IqLnOrOOm98Y2OTo7Ua2" target="_blank" rel="noopener">
+        <h3>WhatsApp community</h3>
+        <p>The fastest way to hear about events and talk to us.</p>
+        <span class="btn light">Join the group</span>
+      </a>
+      <a class="cc ig" href="https://www.instagram.com/nexkolkata/" target="_blank" rel="noopener">
+        <h3>Instagram</h3>
+        <p>@nexkolkata. Updates, stories and behind the scenes.</p>
+        <span class="btn n">Follow us</span>
+      </a>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<div class="lightbox" id="lb"><img id="lbimg" alt=""><p id="lbcap"></p></div>
+
+<footer><div>Made by a bunch of <b>Gen Z's</b></div></footer>
+
+<script>
+  const pages=[...document.querySelectorAll('.page')], links=[...document.querySelectorAll('[data-tab]')];
+  function route(){
+    const t=(location.hash||'#overview').slice(1);
+    const id=pages.some(p=>p.id===t)?t:'overview';
+    pages.forEach(p=>p.classList.toggle('show',p.id===id));
+    links.forEach(l=>l.classList.toggle('active',l.dataset.tab===id && !l.classList.contains('cta')));
+    window.scrollTo({top:0});
+  }
+  addEventListener('hashchange',route); route();
+
+  if(window.matchMedia('(hover:hover)').matches) document.querySelectorAll('.tilt').forEach(el=>{
+    el.addEventListener('mousemove',e=>{
+      const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      el.style.transform=`rotateY(${x*16}deg) rotateX(${-y*16}deg) translateZ(8px)`;
+    });
+    el.addEventListener('mouseleave',()=>el.style.transform='');
+  });
+
+  const lb=document.getElementById('lb');
+  lb.onclick=()=>lb.classList.remove('open');
+  function openLb(src,cap){ document.getElementById('lbimg').src=src; document.getElementById('lbcap').textContent=cap||''; lb.classList.add('open'); }
+  window.openLb=openLb;
+</script>
+
+<script type="module">
+  const $=id=>document.getElementById(id);
+  const note=(el,m)=>{ el.textContent=''; const d=document.createElement('div'); d.className='empty'; d.textContent=m; el.append(d); };
+  const isUrl=u=>/^https?:\/\//.test(u||'');
+  const opt=u=>u.includes('/upload/')?u.replace('/upload/','/upload/f_auto,q_auto,w_900/'):u;
+  const fmt=t=>t?t.toDate().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';
+
+  // ---- basic word filter (English + Hinglish/Bengali spellings) ----
+  const squeeze=s=>s.replace(/(.)\1+/g,'$1');
+  const BAD=new Set(['fuck','fucker','fucking','fucked','fck','fuk','fuker','shit','shitty','bitch','bitches','bastard','dick','cunt','slut','whore','asshole','bsdk','gandu','randi','harami','khanki','magi','chodu','lund','lauda','loda','chut','chutiya','madarchod','behenchod','bhenchod','bokachoda','bhosdike','bhosdi','haramjada'].map(squeeze));
+  const BAD_LONG=['motherfucker','madarchod','bhenchod','behenchod','chutiya','bokachoda','asshole','haramjada','bhosdike','bhosdi','fucker','fucking'].map(squeeze);
+  const LEET={'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','@':'a','$':'s','!':'i'};
+  function isClean(s){
+    const t=squeeze(s.toLowerCase().replace(/[013457@$!]/g,c=>LEET[c]));
+    if(t.split(/[^a-z]+/).some(w=>w&&BAD.has(w))) return false;
+    const sq=t.replace(/[^a-z]/g,'');
+    return !BAD_LONG.some(b=>sq.includes(b));
+  }
+
+  const feeds={updates:$('feed-updates'),projects:$('feed-projects')}, gal=$('gal');
+  try{
+    const {firebaseConfig}=await import('./firebase-config.js');
+    if(firebaseConfig.apiKey.startsWith('YOUR_')){ Object.values(feeds).forEach(f=>note(f,'Not connected yet.')); note(gal,'Not connected yet.'); throw 0; }
+    const {initializeApp}=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+    const F=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+    const {getFirestore,collection,query,orderBy,limit,getDocs,addDoc,serverTimestamp,where}=F;
+    const fbApp=initializeApp(firebaseConfig);
+    const db=getFirestore(fbApp);
+    const A=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+    const auth=A.getAuth(fbApp);
+
+    // ---- optional viewer sign-in (Google). Admin email logins are ignored here. ----
+    let viewer=null; const forms=[];
+    A.onAuthStateChanged(auth,u=>{
+      viewer=(u&&u.displayName&&u.providerData.some(p=>p.providerId==='google.com'))?u:null;
+      forms.forEach(f=>f());
+    });
+
+    // ---- comments ----
+    let lastSent=0;
+    function commentEl(c){
+      const d=document.createElement('div'); d.className='cm';
+      const b=document.createElement('b'); b.textContent=c.name||'Guest';
+      const s=document.createElement('small'); s.textContent=fmt(c.createdAt);
+      const p=document.createElement('p'); p.textContent=c.text||'';
+      d.append(b,s,p); return d;
+    }
+    async function buildComments(box,postId){
+      const list=document.createElement('div'); list.textContent='Loading comments…';
+      box.append(list);
+      const col=collection(db,'announcements',postId,'comments');
+      const snap=await getDocs(query(col,where('approved','==',true),limit(50)));
+      const items=snap.docs.map(d=>d.data()).sort((a,b)=>(a.createdAt?.seconds||0)-(b.createdAt?.seconds||0));
+      list.textContent='';
+      if(!items.length){ const e=document.createElement('p'); e.className='cnote'; e.textContent='No comments yet. Be the first!'; list.append(e); }
+      items.forEach(c=>list.append(commentEl(c)));
+      const form=document.createElement('div'); form.className='cform';
+      const name=document.createElement('input'); name.placeholder='Your name'; name.maxLength=40;
+      const text=document.createElement('textarea'); text.placeholder='Write a comment…'; text.maxLength=300;
+      const btn=document.createElement('button'); btn.textContent='Post comment';
+      const st=document.createElement('p'); st.className='cnote';
+      const who=document.createElement('p'); who.className='who';
+      const refresh=()=>{
+        who.textContent='';
+        if(viewer){
+          name.style.display='none';
+          const b=document.createElement('b'); b.textContent=viewer.displayName;
+          const out=document.createElement('button'); out.className='lnk'; out.textContent='Sign out';
+          out.onclick=()=>A.signOut(auth);
+          who.append('Commenting as ',b,' ',out);
+        }else{
+          name.style.display='';
+          const g=document.createElement('button'); g.className='lnk'; g.textContent='Sign in with Google';
+          g.onclick=async()=>{
+            try{ await A.signInWithPopup(auth,new A.GoogleAuthProvider()); }
+            catch(e){
+              if(e&&e.code==='auth/popup-blocked'){ A.signInWithRedirect(auth,new A.GoogleAuthProvider()); }
+              else if(!e||e.code!=='auth/popup-closed-by-user'){ st.textContent='Could not sign in. Try again or comment as a guest.'; }
+            }
+          };
+          who.append(g,' to post instantly, or comment as a guest below.');
+        }
+      };
+      forms.push(refresh); refresh();
+      btn.onclick=async()=>{
+        const n=viewer?viewer.displayName:name.value.trim(), t=text.value.trim();
+        if(!n||!t){ st.textContent='Add your name and a comment.'; return; }
+        if(!isClean(t)||(!viewer&&!isClean(n))){ st.textContent='Please keep it respectful. Rude language is not allowed.'; return; }
+        if(Date.now()-lastSent<15000){ st.textContent='Please wait a few seconds before commenting again.'; return; }
+        btn.disabled=true;
+        try{
+          if(viewer){
+            await addDoc(col,{name:n,text:t,createdAt:serverTimestamp(),approved:true,uid:viewer.uid});
+            const e=list.querySelector('.cnote'); if(e) e.remove();
+            list.append(commentEl({name:n,text:t,createdAt:null}));
+            st.textContent='Posted ✅';
+          }else{
+            await addDoc(col,{name:n,text:t,createdAt:serverTimestamp(),approved:false});
+            st.textContent='Thanks! Your comment will show up once it is approved. ✅';
+          }
+          lastSent=Date.now(); text.value='';
+        }catch(e){ st.textContent='Could not post. Try again.'; }
+        btn.disabled=false;
+      };
+      form.append(who,name,text,btn,st);
+      box.append(form);
+    }
+
+    // ---- posts ----
+    function postEl(id,a){
+      const el=document.createElement('article'); el.className='post';
+      const s=document.createElement('small'), h=document.createElement('h3'), p=document.createElement('p');
+      s.textContent=fmt(a.createdAt); h.textContent=a.title||''; p.className='body'; p.textContent=a.body||'';
+      el.append(s,h,p);
+      if(isUrl(a.image)){
+        const im=document.createElement('img'); im.className='pic'; im.loading='lazy'; im.alt=a.title||'';
+        im.src=opt(a.image); im.onclick=()=>openLb(a.image,a.title); el.append(im);
+      }
+      if(isUrl(a.link)){
+        const l=document.createElement('a'); l.className='more'; l.href=a.link; l.target='_blank'; l.rel='noopener'; l.textContent='Learn more →'; el.append(l);
+      }
+      const cb=document.createElement('button'); cb.className='cbtn'; cb.textContent='💬 Comments';
+      const box=document.createElement('div'); box.className='cbox';
+      let loaded=false;
+      cb.onclick=async()=>{ box.classList.toggle('open'); if(!loaded){ loaded=true; try{ await buildComments(box,id);}catch(e){ box.textContent='Could not load comments.'; } } };
+      el.append(document.createElement('br'),cb,box);
+      return el;
+    }
+
+    const snap=await getDocs(query(collection(db,'announcements'),orderBy('createdAt','desc'),limit(60)));
+    Object.values(feeds).forEach(f=>f.textContent='');
+    const counts={updates:0,projects:0};
+    snap.forEach(d=>{
+      const a=d.data(), key=a.type==='project'?'projects':'updates';
+      feeds[key].append(postEl(d.id,a)); counts[key]++;
+    });
+    if(!counts.updates) note(feeds.updates,'Nothing posted yet. Stay tuned! ✨');
+    if(!counts.projects) note(feeds.projects,'Projects coming soon. ✨');
+
+    // ---- gallery ----
+    const gs=await getDocs(query(collection(db,'gallery'),orderBy('createdAt','desc'),limit(60)));
+    if(gs.empty){ note(gal,'No photos yet. Check back soon! 📸'); }
+    else{
+      gal.textContent=''; const wrap=document.createElement('div'); wrap.className='gal';
+      gs.forEach(d=>{
+        const g=d.data(); if(!isUrl(g.image)) return;
+        const f=document.createElement('figure'), im=document.createElement('img');
+        im.loading='lazy'; im.alt=g.caption||'NEX photo'; im.src=opt(g.image);
+        f.onclick=()=>openLb(g.image,g.caption); f.append(im);
+        if(g.caption){ const c=document.createElement('figcaption'); c.textContent=g.caption; f.append(c); }
+        wrap.append(f);
+      });
+      gal.append(wrap);
+    }
+  }catch(e){
+    if(e!==0){ Object.values(feeds).forEach(f=>note(f,'Could not load right now. Please try again later.')); note(gal,'Could not load right now. Please try again later.'); }
+  }
+</script>
+</body>
+</html>

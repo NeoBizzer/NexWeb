@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>NEX Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Playfair+Display:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#f4f1ea;--ink:#0a0a14;--navy:#0b1f4b;--violet:#6b3fd1;--lilac:#e7e0fa;--line:rgba(10,10,20,.14);--mute:#5b5868}
+  *{box-sizing:border-box;margin:0}
+  html{color-scheme:light}
+  body{font-family:'Instrument Sans',system-ui,sans-serif;background:var(--paper);color:var(--ink);padding:24px 20px 60px;max-width:700px;margin:auto;line-height:1.55;-webkit-font-smoothing:antialiased}
+  :focus-visible{outline:3px solid var(--violet);outline-offset:2px;border-radius:6px}
+  h1{font-family:'Playfair Display',serif;font-weight:800;font-size:2.4rem;margin:8px 0 24px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+  h1 span{color:var(--violet)}
+  h3{font-family:'Playfair Display',serif;font-weight:600;font-size:1.4rem;margin-bottom:8px}
+  .card{border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px;background:rgba(255,255,255,.55)}
+  label{display:block;font-size:.85rem;font-weight:500;color:var(--mute);margin:14px 0 5px}
+  input,textarea,select{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+  input:focus,textarea:focus,select:focus{border-color:var(--violet);outline:none;box-shadow:0 0 0 3px var(--lilac)}
+  input[type=file]{padding:10px;font-size:.9rem}
+  textarea{min-height:120px;resize:vertical}
+  button{margin-top:18px;padding:12px 26px;border:0;border-radius:999px;background:var(--violet);color:#fff;font:inherit;font-weight:600;cursor:pointer;transition:background .2s,transform .15s}
+  button:hover{background:var(--navy)}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.6;cursor:default}
+  button.d{background:transparent;color:#b3261e;border:1.5px solid #b3261e;margin:0;padding:6px 14px;font-size:.82rem}
+  button.d:hover{background:#b3261e;color:#fff}
+  button.s{background:transparent;color:var(--navy);border:1.5px solid var(--navy);margin:0;padding:6px 14px;font-size:.82rem}
+  button.s:hover{background:var(--navy);color:#fff}
+  button.g{background:var(--ink)}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:0}
+  .row .t{flex:1;font-size:.93rem;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .row img{width:48px;height:48px;object-fit:cover;border-radius:8px}
+  .btns{display:flex;gap:8px}
+  .sub{padding:6px 0 10px 16px;border-left:3px solid var(--lilac);margin:4px 0 10px;font-size:.88rem}
+  .msg{margin-top:12px;font-size:.9rem;color:var(--mute)}
+  .hint{font-size:.8rem;color:var(--mute);margin:8px 0 6px}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<h1>NEX<span>+</span> Admin</h1>
+
+<div class="card" id="loginBox">
+  <h3>Sign in</h3>
+  <label>Email</label><input id="email" type="email" autocomplete="username">
+  <label>Password</label><input id="pass" type="password" autocomplete="current-password">
+  <button id="loginBtn">Sign in</button>
+  <p class="msg" id="loginMsg"></p>
+</div>
+
+<div class="hide" id="panel">
+
+  <div class="card">
+    <h3>New post</h3>
+    <label>Goes to tab</label>
+    <select id="ptype"><option value="update">Updates</option><option value="project">Projects</option></select>
+    <label>Title</label><input id="title" maxlength="120">
+    <label>Details</label><textarea id="body" maxlength="2000"></textarea>
+    <label>Link (optional, e.g. registration form)</label><input id="link" type="url" placeholder="https://">
+    <label>Photo (optional)</label><input id="pfile" type="file" accept="image/*">
+    <p class="hint">Or paste an image link instead:</p>
+    <input id="purl" type="url" placeholder="https://...">
+    <button id="postBtn">Publish</button>
+    <p class="msg" id="postMsg"></p>
+  </div>
+
+  <div class="card">
+    <h3>Add to Gallery</h3>
+    <label>Photo</label><input id="gfile" type="file" accept="image/*" multiple>
+    <p class="hint">Or paste an image link instead:</p>
+    <input id="gurl" type="url" placeholder="https://...">
+    <label>Caption (optional)</label><input id="gcap" maxlength="120">
+    <button id="galBtn">Add photo(s)</button>
+    <p class="msg" id="galMsg"></p>
+  </div>
+
+  <div class="card"><h3>Posts</h3><div id="list"></div></div>
+  <div class="card"><h3>Gallery photos</h3><div id="glist"></div></div>
+
+  <button class="g" id="logoutBtn">Sign out</button>
+</div>
+
+<script type="module">
+  import {firebaseConfig,cloudinary} from './firebase-config.js';
+  import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+  import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+  import {getFirestore,collection,addDoc,deleteDoc,updateDoc,doc,getDocs,query,orderBy,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+  const $=id=>document.getElementById(id);
+  const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+
+  $('loginBtn').onclick=async()=>{
+    $('loginMsg').textContent='';
+    try{ await signInWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value); }
+    catch(e){ $('loginMsg').textContent='Login failed. Check email and password.'; }
+  };
+  $('logoutBtn').onclick=()=>signOut(auth);
+  onAuthStateChanged(auth,u=>{
+    // Only email/password logins open the panel. Viewers signed in with Google on the main site do not.
+    const isAdminLogin=!!u&&u.providerData.some(p=>p.providerId==='password');
+    $('loginBox').classList.toggle('hide',isAdminLogin);
+    $('panel').classList.toggle('hide',!isAdminLogin);
+    if(isAdminLogin){ loadPosts(); loadGallery(); }
+  });
+
+  // ---- image upload (Cloudinary, unsigned) ----
+  const cloudReady=!cloudinary.cloudName.startsWith('YOUR_');
+  async function upload(file){
+    if(!cloudReady) throw new Error('Cloudinary is not set up in firebase-config.js');
+    const fd=new FormData(); fd.append('file',file); fd.append('upload_preset',cloudinary.uploadPreset);
+    const r=await fetch(`https://api.cloudinary.com/v1_1/${cloudinary.cloudName}/image/upload`,{method:'POST',body:fd});
+    if(!r.ok) throw new Error('Upload failed. Check the Cloudinary cloud name and preset.');
+    return (await r.json()).secure_url;
+  }
+
+  // ---- new post ----
+  $('postBtn').onclick=async()=>{
+    const title=$('title').value.trim(), body=$('body').value.trim(), link=$('link').value.trim();
+    const m=$('postMsg'), btn=$('postBtn');
+    if(!title||!body){ m.textContent='Add a title and details.'; return; }
+    btn.disabled=true; m.textContent='Publishing…';
+    try{
+      let image=$('purl').value.trim();
+      const f=$('pfile').files[0];
+      if(f) image=await upload(f);
+      await addDoc(collection(db,'announcements'),{title,body,link,image,type:$('ptype').value,createdAt:serverTimestamp()});
+      ['title','body','link','purl','pfile'].forEach(i=>$(i).value='');
+      m.textContent='Published ✅'; loadPosts();
+    }catch(e){ m.textContent=e.message||'Could not publish.'; }
+    btn.disabled=false;
+  };
+
+  // ---- gallery add ----
+  $('galBtn').onclick=async()=>{
+    const m=$('galMsg'), btn=$('galBtn'), cap=$('gcap').value.trim();
+    const files=[...$('gfile').files], url=$('gurl').value.trim();
+    if(!files.length&&!url){ m.textContent='Choose a photo or paste a link.'; return; }
+    btn.disabled=true; m.textContent='Uploading…';
+    try{
+      const urls=files.length?await Promise.all(files.map(upload)):[url];
+      for(const image of urls) await addDoc(collection(db,'gallery'),{image,caption:cap,createdAt:serverTimestamp()});
+      ['gfile','gurl','gcap'].forEach(i=>$(i).value='');
+      m.textContent='Added ✅'; loadGallery();
+    }catch(e){ m.textContent=e.message||'Could not add.'; }
+    btn.disabled=false;
+  };
+
+  // ---- manage posts + comments ----
+  async function loadPosts(){
+    const list=$('list'); list.textContent='Loading…';
+    const snap=await getDocs(query(collection(db,'announcements'),orderBy('createdAt','desc')));
+    list.textContent='';
+    if(snap.empty){ list.textContent='Nothing yet.'; return; }
+    snap.forEach(d=>{
+      const a=d.data(), wrap=document.createElement('div');
+      const row=document.createElement('div'); row.className='row';
+      const t=document.createElement('span'); t.className='t'; t.textContent=`[${a.type==='project'?'Project':'Update'}] ${a.title}`;
+      const bs=document.createElement('div'); bs.className='btns';
+      const cb=document.createElement('button'); cb.className='s'; cb.textContent='Comments';
+      const db_=document.createElement('button'); db_.className='d'; db_.textContent='Delete';
+      const sub=document.createElement('div'); sub.className='sub hide';
+      cb.onclick=async()=>{
+        sub.classList.toggle('hide');
+        if(!sub.classList.contains('hide')) await loadComments(d.id,sub);
+      };
+      db_.onclick=async()=>{
+        if(!confirm('Delete this post and its comments?')) return;
+        const cs=await getDocs(collection(db,'announcements',d.id,'comments'));
+        for(const c of cs.docs) await deleteDoc(c.ref);
+        await deleteDoc(doc(db,'announcements',d.id)); loadPosts();
+      };
+      bs.append(cb,db_); row.append(t,bs); wrap.append(row,sub); list.append(wrap);
+    });
+  }
+  async function loadComments(postId,box){
+    box.textContent='Loading…';
+    const cs=await getDocs(query(collection(db,'announcements',postId,'comments'),orderBy('createdAt','asc')));
+    box.textContent='';
+    if(cs.empty){ box.textContent='No comments.'; return; }
+    cs.forEach(c=>{
+      const x=c.data(), r=document.createElement('div'); r.className='row';
+      const t=document.createElement('span'); t.className='t';
+      t.textContent=`${x.approved===true?'✅':'⏳ PENDING'} ${x.name}: ${x.text}`; t.style.whiteSpace='normal';
+      const bs=document.createElement('div'); bs.className='btns';
+      if(x.approved!==true){
+        const a=document.createElement('button'); a.className='s'; a.textContent='Approve';
+        a.onclick=async()=>{ await updateDoc(c.ref,{approved:true}); loadComments(postId,box); };
+        bs.append(a);
+      }
+      const b=document.createElement('button'); b.className='d'; b.textContent='Delete';
+      b.onclick=async()=>{ await deleteDoc(c.ref); loadComments(postId,box); };
+      bs.append(b); r.append(t,bs); box.append(r);
+    });
+  }
+
+  // ---- manage gallery ----
+  async function loadGallery(){
+    const list=$('glist'); list.textContent='Loading…';
+    const snap=await getDocs(query(collection(db,'gallery'),orderBy('createdAt','desc')));
+    list.textContent='';
+    if(snap.empty){ list.textContent='No photos yet.'; return; }
+    snap.forEach(d=>{
+      const g=d.data(), row=document.createElement('div'); row.className='row';
+      const im=document.createElement('img'); im.src=g.image; im.alt='';
+      const t=document.createElement('span'); t.className='t'; t.textContent=g.caption||'(no caption)';
+      const b=document.createElement('button'); b.className='d'; b.textContent='Delete';
+      b.onclick=async()=>{ if(confirm('Remove this photo?')){ await deleteDoc(doc(db,'gallery',d.id)); loadGallery(); } };
+      row.append(im,t,b); list.append(row);
+    });
+  }
+</script>
+</body>
+</html>
